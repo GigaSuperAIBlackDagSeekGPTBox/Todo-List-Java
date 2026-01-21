@@ -1,5 +1,6 @@
 package com.dagai.todo_app;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -32,7 +33,7 @@ public class TodoService {
             todoToCreate.titleName(),
             todoToCreate.description(),
             TodoStatus.Todo,
-            todoToCreate.createdAt()
+            LocalDateTime.now()
         );
 
         var saveEntity = repository.save(entityToSave);

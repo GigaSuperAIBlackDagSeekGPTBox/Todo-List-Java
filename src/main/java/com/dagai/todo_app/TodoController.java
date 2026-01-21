@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,7 +20,7 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/todo")
-
+@CrossOrigin(origins = "*")
 public class TodoController {
     private static final Logger log = LoggerFactory.getLogger(TodoController.class);
 
@@ -31,12 +32,14 @@ public class TodoController {
 
     @GetMapping
     public ResponseEntity<List<Todo>> getAllTodo() {
+        log.info("getAllTodo Started");
         return ResponseEntity.status(HttpStatus.OK)
             .body(todoService.getAllTodo());
     }
     
     @PostMapping
-    public ResponseEntity<Todo> postMethodName(@RequestBody @Valid Todo todoToCreate) {
+    public ResponseEntity<Todo> createTodo(@RequestBody @Valid Todo todoToCreate) {
+        log.info("Пришел объект: {}", todoToCreate);
         return ResponseEntity.status(HttpStatus.OK)
             .body(todoService.createTodo(todoToCreate));
     }

@@ -16,11 +16,10 @@ public record Todo(
     @NotNull
     String description,
 
-    @Null
     TodoStatus status,
 
     @FutureOrPresent
-    @NotNull
+    @Null
     LocalDateTime createdAt
 ) {
 
