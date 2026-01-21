@@ -1,0 +1,44 @@
+package com.dagai.todo_app;
+
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.validation.Valid;
+
+
+
+
+@RestController
+@RequestMapping("/todo")
+
+public class TodoController {
+    private static final Logger log = LoggerFactory.getLogger(TodoController.class);
+
+    private final TodoService todoService;
+
+    public TodoController(TodoService todoService){
+        this.todoService = todoService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Todo>> getAllTodo() {
+        return ResponseEntity.status(HttpStatus.OK)
+            .body(todoService.getAllTodo());
+    }
+    
+    @PostMapping
+    public ResponseEntity<Todo> postMethodName(@RequestBody @Valid Todo todoToCreate) {
+        return ResponseEntity.status(HttpStatus.OK)
+            .body(todoService.createTodo(todoToCreate));
+    }
+    
+}
