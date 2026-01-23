@@ -2,91 +2,284 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Java Todo App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Java Todo</title>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; max-width: 600px; margin: 40px auto; line-height: 1.6; }
-        .todo-card { border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: 8px; box-shadow: 2px 2px 5px #f0f0f0; }
-        .form-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
-        input, textarea, button { padding: 10px; border-radius: 4px; border: 1px solid #ccc; }
-        button { background-color: #28a745; color: white; border: none; cursor: pointer; }
-        button:hover { background-color: #218838; }
-        .status { font-size: 0.8em; color: #666; font-weight: bold; }
+        /* Переменные для легкого управления цветами */
+        :root {
+            --primary: #4a90e2;
+            --success: #28a745;
+            --danger: #eb4d4b;
+            --warning: #f1c40f;
+            --bg: #f5f7fb;
+            --text: #2f3640;
+            --card-bg: white;
+            --input-bg: white;
+            --border: #edf2f7;
+            --shadow: rgba(0,0,0,0.05);
+            
+            /* Цвета карточек (Светлые) */
+            --todo-bg: #e8f5e9;
+            --done-bg: #fef9e7;
+            --cancelled-bg: #fdf2f2;
+        }
+
+        /* ТЕМНАЯ ТЕМА */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #121212;
+                --text: #e0e0e0;
+                --card-bg: #1e1e1e;
+                --input-bg: #2d2d2d;
+                --border: #333333;
+                --shadow: rgba(0,0,0,0.3);
+
+                /* Цвета карточек (Темные) */
+                --todo-bg: #1b2e1c;
+                --done-bg: #2e2a1b;
+                --cancelled-bg: #2e1b1b;
+            }
+            
+            h1 { color: #fff !important; }
+            .todo-info p { color: #b0b0b0 !important; }
+            .btn-action { background: #333 !important; }
+            input::placeholder, textarea::placeholder { color: #777; }
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            max-width: 550px;
+            margin: 50px auto;
+            padding: 20px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        h1 { text-align: center; color: #1e272e; font-weight: 600; margin-bottom: 30px; }
+
+        /* Форма создания */
+        .form-group {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* Поиск */
+        .search-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        input, textarea {
+            background: var(--input-bg);
+            color: var(--text);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.2s;
+            resize: none;
+            font-family: inherit;
+        }
+
+        #searchTitle { flex-grow: 1; border: 1px solid var(--border); }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        /* Кнопки */
+        button {
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active { transform: scale(0.98); }
+
+        .btn-add { background-color: var(--success); color: white; padding: 14px; font-size: 16px; }
+        .btn-search { background-color: var(--primary); color: white; padding: 0 20px; }
+
+        /* Карточки */
+        .todo-card {
+            padding: 20px;
+            border-radius: 14px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .card-todo { background-color: var(--todo-bg); border-left: 5px solid var(--success); }
+        .card-done { background-color: var(--done-bg); border-left: 5px solid var(--warning); }
+        .card-cancelled { background-color: var(--cancelled-bg); border-left: 5px solid var(--danger); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .todo-info strong { display: block; font-size: 17px; margin-bottom: 5px; }
+        .todo-info p { color: #57606f; margin: 0; font-size: 14px; }
+
+        .status-tag {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            background: rgba(128, 128, 128, 0.2);
+        }
+
+        .actions { display: flex; gap: 8px; }
+        
+        .btn-action {
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: white;
+            box-shadow: 0 2px 4px var(--shadow);
+        }
+
+        .btn-complete { color: var(--success); }
+        .btn-delete { color: var(--danger); }
+
+        .btn-action:hover { filter: brightness(0.9); }
     </style>
 </head>
 <body>
 
-    <h1>Список задач</h1>
+    <h1>📝 My Tasks</h1>
 
     <div class="form-group">
-        <input type="text" id="titleName" placeholder="Название задачи">
-        <textarea id="description" placeholder="Описание задачи"></textarea>
-        <button onclick="createTodo()">Создать задачу</button>
+        <input type="text" id="titleName" placeholder="Что нужно сделать?">
+        <textarea id="description" rows="2" placeholder="Добавьте описание"></textarea>
+        <button class="btn-add" onclick="createTodo()">Создать задачу</button>
     </div>
 
-    <hr>
+    <div class="search-container">
+        <input type="text" id="searchTitle" placeholder="Поиск по названию..." oninput="checkEmptySearch(this)">
+        <button class="btn-search" onclick="searchByTitle()">Найти</button>
+    </div>
 
     <div id="todoList"></div>
 
     <script>
         const API_URL = 'http://localhost:8080/todo';
 
-        // 1. Получение всех задач (GET)
         async function fetchTodos() {
             try {
                 const response = await fetch(API_URL);
                 const todos = await response.json();
-                
-                const container = document.getElementById('todoList');
-                container.innerHTML = '';
+                renderTodos(todos);
+            } catch (err) { console.error("Ошибка загрузки:", err); }
+        }
 
-                todos.forEach(todo => {
-                    const card = document.createElement('div');
-                    card.className = 'todo-card';
-                    card.innerHTML = `
-                        <strong>${todo.titleName}</strong>
-                        <p>${todo.description}</p>
-                        <span class="status">Статус: ${todo.status}</span>
-                    `;
-                    container.appendChild(card);
-                });
-            } catch (error) {
-                console.error('Ошибка:', error);
+        async function createTodo() {
+            const titleInput = document.getElementById('titleName');
+            const descInput = document.getElementById('description');
+            if (!titleInput.value.trim()) return;
+
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ titleName: titleInput.value, description: descInput.value })
+            });
+
+            titleInput.value = ''; descInput.value = '';
+            fetchTodos();
+        }
+
+        async function doneTodo(id) {
+            await fetch(`${API_URL}/${id}/status`, {
+                method: 'PATCH'
+                // Тело (body) теперь пустое, ничего не передаем
+            });
+            fetchTodos();
+        }
+
+        async function deleteTodo(id) {
+            if (!confirm("Удалить задачу навсегда?")) return;
+            await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            fetchTodos();
+        }
+
+        async function searchByTitle() {
+            const title = document.getElementById('searchTitle').value.trim();
+            if (!title) { fetchTodos(); return; }
+            const response = await fetch(`${API_URL}/search?title=${encodeURIComponent(title)}`);
+            const todos = await response.json();
+            renderTodos(todos);
+        }
+
+        function renderTodos(todos) {
+            const container = document.getElementById('todoList');
+            container.innerHTML = '';
+
+            if (!todos || todos.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:#7f8c8d; margin-top:20px;">Задач пока нет</p>`;
+                return;
             }
+
+            const priorityMap = { 'todo': 1, 'done': 2, 'cancelled': 3 };
+
+            const sortedTodos = [...todos].sort((a, b) => {
+                const priorityA = priorityMap[a.status.toLowerCase()] || 99;
+                const priorityB = priorityMap[b.status.toLowerCase()] || 99;
+                return priorityA - priorityB;
+            });
+
+            sortedTodos.forEach(todo => {
+                const lowStatus = todo.status.toLowerCase();
+                const isDone = lowStatus === 'done';
+                const isCancelled = lowStatus === 'cancelled';
+                
+                let cardClass = 'card-todo';
+                if (isDone) cardClass = 'card-done';
+                if (isCancelled) cardClass = 'card-cancelled';
+
+                const card = document.createElement('div');
+                card.className = `todo-card ${cardClass}`;
+                card.innerHTML = `
+                    <div class="todo-info">
+                        <strong style="${(isDone || isCancelled) ? 'text-decoration: line-through; opacity: 0.6;' : ''}">
+                            ${todo.titleName}
+                        </strong>
+                        <p>${todo.description || 'Нет описания'}</p>
+                        <span class="status-tag">Статус: ${todo.status}</span>
+                    </div>
+                    <div class="actions">
+                        ${(!isDone && !isCancelled) ? `
+                            <button class="btn-action btn-complete" title="Выполнить" onclick="doneTodo(${todo.id})">✓</button>
+                        ` : ''}
+                        <button class="btn-action btn-delete" title="Удалить навсегда" onclick="deleteTodo(${todo.id})">✕</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
         }
 
-        // 2. Создание новой задачи (POST)
-    async function createTodo() {
-    const titleInput = document.getElementById('titleName');
-    const descInput = document.getElementById('description');
-
-    // Формируем объект БЕЗ статуса
-    const payload = {
-        titleName: titleInput.value,
-        description: descInput.value
-        // Поле status удалили, сервис сам поставит его в БД
-    };
-
-    try {
-        const response = await fetch(API_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-
-        if (response.ok) {
-            titleInput.value = '';
-            descInput.value = '';
-            fetchTodos(); // Обновляем список, чтобы увидеть новую задачу со статусом от сервера
-        } else {
-            const errorText = await response.text();
-            alert("Ошибка: " + errorText);
-        }
-    } catch (error) {
-        console.error('Ошибка при создании:', error);
-    }
-}
-
-        // Загружаем при старте
+        function checkEmptySearch(input) { if (input.value.trim() === "") fetchTodos(); }
         fetchTodos();
     </script>
 </body>

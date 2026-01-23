@@ -6,6 +6,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import jakarta.persistence.EntityNotFoundException;
+
 @Service
 public class TodoService {
     private final TodoRepository repository;
@@ -19,6 +21,25 @@ public class TodoService {
 
         return allEntities.stream()
                 .map(this::toDomainTodo).toList();
+    }
+
+    public Todo getTodoById(Long id){
+        TodoEntity todoEntity = repository.findById(id).
+            orElseThrow(() -> new EntityNotFoundException("Not found todo with id: " + id));
+
+        return toDomainTodo(todoEntity);
+    }
+
+    public List<Todo> getTodoByTitle(String title) {
+        List<TodoEntity> allEntities = repository.findByTitle(title);
+        
+        if (allEntities.isEmpty()) {
+            throw new EntityNotFoundException("Not found todo with title: " + title);
+        }
+
+        return allEntities.stream()
+                .map(this::toDomainTodo)
+                .toList();
     }
 
     public Todo createTodo(
@@ -39,6 +60,29 @@ public class TodoService {
         var saveEntity = repository.save(entityToSave);
 
         return toDomainTodo(saveEntity);
+    }
+
+    public void cancelTodo(Long id){
+        var todo = repository.findById(id)
+            .orElseThrow(() -> new EntityNotFoundException("Not found todo with id: " + id));
+
+        if(todo.getStatus() == TodoStatus.Cancelled){
+            throw new IllegalArgumentException("Task is already cancelled!");
+        }
+
+        repository.setStatus(id, TodoStatus.Cancelled);
+    }
+
+    
+    public void doneTodo(Long id){
+        var todo = repository.findById(id)
+            .orElseThrow(() -> new EntityNotFoundException("Not found todo with id: " + id));
+        
+        if(todo.getStatus() == TodoStatus.Done){
+            throw new IllegalArgumentException("Task is already done!");
+        }
+
+        repository.setStatus(id, TodoStatus.Done);
     }
 
     private Todo toDomainTodo(
