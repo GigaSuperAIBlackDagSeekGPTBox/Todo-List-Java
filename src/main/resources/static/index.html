@@ -210,17 +210,31 @@
             fetchTodos();
         }
 
+        // Кнопка ✓ (выполнить задачу)
         async function doneTodo(id) {
-            await fetch(`${API_URL}/${id}/status`, {
+            await fetch(`${API_URL}/${id}/status/done`, {
                 method: 'PATCH'
-                // Тело (body) теперь пустое, ничего не передаем
             });
             fetchTodos();
         }
 
+        // Кнопка ✕ для АКТИВНОЙ задачи (просто отменить)
+        async function cancelTodo(id) {
+            // Вызываем @PatchMapping("/{id}")
+            await fetch(`${API_URL}/${id}/status/cancel`, { 
+                method: 'PATCH' 
+            });
+            fetchTodos();
+        }
+
+        // Кнопка ✕ для ВЫПОЛНЕННОЙ/ОТМЕНЕННОЙ задачи (удалить из БД)
         async function deleteTodo(id) {
-            if (!confirm("Удалить задачу навсегда?")) return;
-            await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            if (!confirm("Удалить задачу из базы данных навсегда?")) return;
+            
+            // Вызываем @DeleteMapping("/{id}")
+            await fetch(`${API_URL}/${id}`, { 
+                method: 'DELETE' 
+            });
             fetchTodos();
         }
 
@@ -269,10 +283,25 @@
                         <span class="status-tag">Статус: ${todo.status}</span>
                     </div>
                     <div class="actions">
-                        ${(!isDone && !isCancelled) ? `
-                            <button class="btn-action btn-complete" title="Выполнить" onclick="doneTodo(${todo.id})">✓</button>
-                        ` : ''}
-                        <button class="btn-action btn-delete" title="Удалить навсегда" onclick="deleteTodo(${todo.id})">✕</button>
+                        ${(isDone || isCancelled) ? `
+                            <button class="btn-action btn-delete" 
+                                    title="Удалить навсегда" 
+                                    onclick="deleteTodo(${todo.id})" 
+                                    style="background-color: #e74c3c;">
+                                ✕
+                            </button>
+                        ` : `
+                            <button class="btn-action btn-complete" 
+                                    title="Выполнить" 
+                                    onclick="doneTodo(${todo.id})">
+                                ✓
+                            </button>
+                            <button class="btn-action btn-delete" 
+                                    title="Отменить" 
+                                    onclick="cancelTodo(${todo.id})">
+                                ✕
+                            </button>
+                        `}
                     </div>
                 `;
                 container.appendChild(card);

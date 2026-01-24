@@ -85,6 +85,13 @@ public class TodoService {
         repository.setStatus(id, TodoStatus.Done);
     }
 
+    public void deleteTodo(Long id){
+        var todo = repository.findById(id)
+            .orElseThrow(() -> new EntityNotFoundException("Not found todo with id: " + id));
+
+        repository.deleteById(id);
+    }
+
     private Todo toDomainTodo(
         TodoEntity todoEntity
     ){

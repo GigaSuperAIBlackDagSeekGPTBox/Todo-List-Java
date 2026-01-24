@@ -64,7 +64,7 @@ public class TodoController {
             .body(todoService.createTodo(todoToCreate));
     }
 
-    @DeleteMapping("/{id}")
+    @PatchMapping("/{id}/status/cancel")
     public ResponseEntity<Void> cancelTodo(
         @PathVariable Long id
     ){
@@ -73,10 +73,19 @@ public class TodoController {
         return ResponseEntity.ok().build();
     }
 
-    @PatchMapping("/{id}/status")
-    public ResponseEntity<Void> updateStatus(@PathVariable Long id){
+    @PatchMapping("/{id}/status/done")
+    public ResponseEntity<Void> doneTodo(@PathVariable Long id){
         todoService.doneTodo(id);
 
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteTodo(
+        @PathVariable Long id
+    ){
+        log.info("Delete todo with id: {}", id);
+        todoService.deleteTodo(id);
         return ResponseEntity.ok().build();
     }
     
