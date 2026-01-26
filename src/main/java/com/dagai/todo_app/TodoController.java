@@ -12,12 +12,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
+
 
 
 
@@ -87,6 +89,16 @@ public class TodoController {
         log.info("Delete todo with id: {}", id);
         todoService.deleteTodo(id);
         return ResponseEntity.ok().build();
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Todo> updateTodo(@PathVariable Long id, @RequestBody Todo todoToUpdate) {
+        log.info("log called updateReservations with id={}, reservationToUpdate={}",
+                id, todoToUpdate);
+
+        var update = todoService.updateTodo(id, todoToUpdate);
+        
+        return ResponseEntity.ok(update);
     }
     
 

@@ -3,6 +3,8 @@ package com.dagai.todo_app;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -10,6 +12,8 @@ import jakarta.persistence.EntityNotFoundException;
 
 @Service
 public class TodoService {
+    private static final Logger log = LoggerFactory.getLogger(TodoController.class);
+
     private final TodoRepository repository;
 
     TodoService(TodoRepository repository){
@@ -90,6 +94,24 @@ public class TodoService {
             .orElseThrow(() -> new EntityNotFoundException("Not found todo with id: " + id));
 
         repository.deleteById(id);
+    }
+
+    public Todo updateTodo(
+        Long id,
+        Todo todoToUpdate
+    ){
+        var repositoryEntity = repository.findById(id).orElseThrow(() -> new EntityNotFoundException("Not found reservation with id: " + id));
+
+        if(repositoryEntity.getStatus() != TodoStatus.Todo){
+            log.info("Incoming status: {}", todoToUpdate.status());
+            throw new IllegalStateException("Status should be Todo");
+        }
+
+        repositoryEntity.setTitleName(todoToUpdate.titleName());
+        repositoryEntity.setDescription(todoToUpdate.description());
+        
+        var savedEntity = repository.save(repositoryEntity);
+        return toDomainTodo(savedEntity);
     }
 
     private Todo toDomainTodo(

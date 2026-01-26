@@ -22,6 +22,7 @@
             --todo-bg: #e8f5e9;
             --done-bg: #fef9e7;
             --cancelled-bg: #fdf2f2;
+            --overlay: rgba(0, 0, 0, 0.5);
         }
 
         /* ТЕМНАЯ ТЕМА */
@@ -33,17 +34,14 @@
                 --input-bg: #2d2d2d;
                 --border: #333333;
                 --shadow: rgba(0,0,0,0.3);
-
-                /* Цвета карточек (Темные) */
                 --todo-bg: #1b2e1c;
                 --done-bg: #2e2a1b;
                 --cancelled-bg: #2e1b1b;
+                --overlay: rgba(0, 0, 0, 0.8);
             }
-            
             h1 { color: #fff !important; }
             .todo-info p { color: #b0b0b0 !important; }
             .btn-action { background: #333 !important; }
-            input::placeholder, textarea::placeholder { color: #777; }
         }
 
         body {
@@ -58,8 +56,7 @@
 
         h1 { text-align: center; color: #1e272e; font-weight: 600; margin-bottom: 30px; }
 
-        /* Форма создания */
-        .form-group {
+        .form-group, .search-container {
             background: var(--card-bg);
             padding: 25px;
             border-radius: 16px;
@@ -70,12 +67,7 @@
             margin-bottom: 20px;
         }
 
-        /* Поиск */
-        .search-container {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 25px;
-        }
+        .search-container { flex-direction: row; padding: 15px; }
 
         input, textarea {
             background: var(--input-bg);
@@ -90,14 +82,13 @@
             font-family: inherit;
         }
 
-        #searchTitle { flex-grow: 1; border: 1px solid var(--border); }
+        #searchTitle { flex-grow: 1; }
 
         input:focus, textarea:focus {
             border-color: var(--primary);
             box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
         }
 
-        /* Кнопки */
         button {
             font-family: inherit;
             font-weight: 600;
@@ -108,11 +99,10 @@
         }
 
         button:active { transform: scale(0.98); }
-
         .btn-add { background-color: var(--success); color: white; padding: 14px; font-size: 16px; }
         .btn-search { background-color: var(--primary); color: white; padding: 0 20px; }
 
-        /* Карточки */
+        /* КАРТОЧКИ */
         .todo-card {
             padding: 20px;
             border-radius: 14px;
@@ -136,7 +126,6 @@
 
         .todo-info strong { display: block; font-size: 17px; margin-bottom: 5px; }
         .todo-info p { color: #57606f; margin: 0; font-size: 14px; }
-
         .status-tag {
             display: inline-block;
             margin-top: 10px;
@@ -145,11 +134,10 @@
             font-size: 11px;
             font-weight: bold;
             text-transform: uppercase;
-            background: rgba(128, 128, 128, 0.2);
+            background: rgba(128, 128, 128, 0.1);
         }
 
         .actions { display: flex; gap: 8px; }
-        
         .btn-action {
             width: 38px;
             height: 38px;
@@ -160,11 +148,76 @@
             background: white;
             box-shadow: 0 2px 4px var(--shadow);
         }
-
         .btn-complete { color: var(--success); }
         .btn-delete { color: var(--danger); }
 
-        .btn-action:hover { filter: brightness(0.9); }
+        /* --- МОДАЛЬНОЕ ОКНО (РЕДАКТИРОВАНИЕ) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--overlay);
+            display: none; /* Скрыто по умолчанию */
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 400px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            animation: modalSlideUp 0.3s ease-out;
+        }
+
+        @keyframes modalSlideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .modal-buttons button { flex: 1; padding: 12px; }
+        /* Кнопка сохранения в модальном окне */
+        .btn-save { 
+            background-color: var(--success); 
+            color: white; 
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.2);
+        }
+
+        .btn-save:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 6px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        /* Кнопка отмены */
+        .btn-cancel { 
+            background: #eee; 
+            color: #333; 
+        }
+
+        @media (prefers-color-scheme: dark) { 
+            .btn-cancel { background: #333; color: #eee; } 
+        }
+        @media (prefers-color-scheme: dark) { .btn-cancel { background: #333; color: #eee; } }
+
     </style>
 </head>
 <body>
@@ -183,6 +236,22 @@
     </div>
 
     <div id="todoList"></div>
+
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">Редактировать задачу</div>
+            <input type="hidden" id="editId">
+            <label style="font-size: 12px; font-weight: bold; opacity: 0.7;">Название</label>
+            <input type="text" id="editTitle">
+            <label style="font-size: 12px; font-weight: bold; opacity: 0.7;">Описание</label>
+            <textarea id="editDesc" rows="3"></textarea>
+            
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeEditModal()">Отмена</button>
+                <button class="btn-save" onclick="saveEdit()">Сохранить</button>
+            </div>
+        </div>
+    </div>
 
     <script>
         const API_URL = 'http://localhost:8080/todo';
@@ -210,32 +279,63 @@
             fetchTodos();
         }
 
-        // Кнопка ✓ (выполнить задачу)
         async function doneTodo(id) {
-            await fetch(`${API_URL}/${id}/status/done`, {
-                method: 'PATCH'
-            });
+            await fetch(`${API_URL}/${id}/status/done`, { method: 'PATCH' });
             fetchTodos();
         }
 
-        // Кнопка ✕ для АКТИВНОЙ задачи (просто отменить)
         async function cancelTodo(id) {
-            // Вызываем @PatchMapping("/{id}")
-            await fetch(`${API_URL}/${id}/status/cancel`, { 
-                method: 'PATCH' 
-            });
+            await fetch(`${API_URL}/${id}/status/cancel`, { method: 'PATCH' });
             fetchTodos();
         }
 
-        // Кнопка ✕ для ВЫПОЛНЕННОЙ/ОТМЕНЕННОЙ задачи (удалить из БД)
         async function deleteTodo(id) {
             if (!confirm("Удалить задачу из базы данных навсегда?")) return;
-            
-            // Вызываем @DeleteMapping("/{id}")
-            await fetch(`${API_URL}/${id}`, { 
-                method: 'DELETE' 
-            });
+            await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
             fetchTodos();
+        }
+
+        // --- ФУНКЦИИ МОДАЛЬНОГО ОКНА ---
+        function openEditModal(id, title, desc) {
+            document.getElementById('editId').value = id;
+            document.getElementById('editTitle').value = title;
+            document.getElementById('editDesc').value = desc;
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        async function saveEdit() {
+            const id = document.getElementById('editId').value;
+            const title = document.getElementById('editTitle').value;
+            const desc = document.getElementById('editDesc').value;
+
+            if (!title.trim()) return;
+
+            const updatedTodo = {
+                titleName: title,
+                description: desc,
+                status: 'Todo' 
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updatedTodo)
+                });
+
+                if (response.ok) {
+                    closeEditModal();
+                    fetchTodos();
+                } else {
+                    alert("Ошибка при сохранении");
+                }
+            } catch (e) {
+                console.error("Update failed", e);
+            }
         }
 
         async function searchByTitle() {
@@ -256,7 +356,6 @@
             }
 
             const priorityMap = { 'todo': 1, 'done': 2, 'cancelled': 3 };
-
             const sortedTodos = [...todos].sort((a, b) => {
                 const priorityA = priorityMap[a.status.toLowerCase()] || 99;
                 const priorityB = priorityMap[b.status.toLowerCase()] || 99;
@@ -284,23 +383,15 @@
                     </div>
                     <div class="actions">
                         ${(isDone || isCancelled) ? `
-                            <button class="btn-action btn-delete" 
-                                    title="Удалить навсегда" 
-                                    onclick="deleteTodo(${todo.id})" 
-                                    style="background-color: #e74c3c;">
-                                ✕
-                            </button>
+                            <button class="btn-action btn-delete" title="Удалить" onclick="deleteTodo(${todo.id})" style="background-color: #e74c3c; color: white;">✕</button>
                         ` : `
-                            <button class="btn-action btn-complete" 
-                                    title="Выполнить" 
-                                    onclick="doneTodo(${todo.id})">
-                                ✓
+                            <button class="btn-action btn-edit" title="Редактировать" 
+                                    onclick="openEditModal(${todo.id}, '${todo.titleName.replace(/'/g, "\\'")}', '${(todo.description || '').replace(/'/g, "\\'")}')" 
+                                    style="background-color: #f1c40f; color: white;">
+                                ✎
                             </button>
-                            <button class="btn-action btn-delete" 
-                                    title="Отменить" 
-                                    onclick="cancelTodo(${todo.id})">
-                                ✕
-                            </button>
+                            <button class="btn-action btn-complete" title="Выполнить" onclick="doneTodo(${todo.id})">✓</button>
+                            <button class="btn-action btn-delete" title="Отменить" onclick="cancelTodo(${todo.id})">✕</button>
                         `}
                     </div>
                 `;
@@ -310,6 +401,14 @@
 
         function checkEmptySearch(input) { if (input.value.trim() === "") fetchTodos(); }
         fetchTodos();
+
+        // Закрытие модалки при клике вне её области
+        window.onclick = function(event) {
+            const modal = document.getElementById('editModal');
+            if (event.target == modal) {
+                closeEditModal();
+            }
+        }
     </script>
 </body>
 </html>
