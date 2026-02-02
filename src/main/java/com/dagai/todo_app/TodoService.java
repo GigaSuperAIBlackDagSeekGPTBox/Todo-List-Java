@@ -5,6 +5,8 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -16,12 +18,15 @@ public class TodoService {
 
     private final TodoRepository repository;
 
-    TodoService(TodoRepository repository){
+    private final UserRepository userRepository;
+
+    TodoService(TodoRepository repository, UserRepository userRepository){
         this.repository = repository;
+        this.userRepository = userRepository;
     }
 
     public List<Todo> getAllTodo(){
-        List<TodoEntity> allEntities = repository.findAll();
+        List<TodoEntity> allEntities = repository.findAllByUserId(getCurrentUser().getId());
 
         return allEntities.stream()
                 .map(this::toDomainTodo).toList();
@@ -58,7 +63,9 @@ public class TodoService {
             todoToCreate.titleName(),
             todoToCreate.description(),
             TodoStatus.Todo,
-            LocalDateTime.now()
+            LocalDateTime.now(),
+            LocalDateTime.now(),
+            getCurrentUser()
         );
 
         var saveEntity = repository.save(entityToSave);
@@ -69,6 +76,8 @@ public class TodoService {
     public void cancelTodo(Long id){
         var todo = repository.findById(id)
             .orElseThrow(() -> new EntityNotFoundException("Not found todo with id: " + id));
+
+        CheckOwnership(todo);
 
         if(todo.getStatus() == TodoStatus.Cancelled){
             throw new IllegalArgumentException("Task is already cancelled!");
@@ -81,6 +90,8 @@ public class TodoService {
     public void doneTodo(Long id){
         var todo = repository.findById(id)
             .orElseThrow(() -> new EntityNotFoundException("Not found todo with id: " + id));
+
+        CheckOwnership(todo);
         
         if(todo.getStatus() == TodoStatus.Done){
             throw new IllegalArgumentException("Task is already done!");
@@ -93,6 +104,8 @@ public class TodoService {
         var todo = repository.findById(id)
             .orElseThrow(() -> new EntityNotFoundException("Not found todo with id: " + id));
 
+        CheckOwnership(todo);
+
         repository.deleteById(id);
     }
 
@@ -100,7 +113,10 @@ public class TodoService {
         Long id,
         Todo todoToUpdate
     ){
+
         var repositoryEntity = repository.findById(id).orElseThrow(() -> new EntityNotFoundException("Not found reservation with id: " + id));
+
+        CheckOwnership(repositoryEntity);
 
         if(repositoryEntity.getStatus() != TodoStatus.Todo){
             log.info("Incoming status: {}", todoToUpdate.status());
@@ -122,7 +138,26 @@ public class TodoService {
             todoEntity.getTitleName(),
             todoEntity.getDescription(),
             todoEntity.getStatus(),
-            todoEntity.getCreatedAt()
+            todoEntity.getCreatedAt(),
+            todoEntity.getModifiedAt()
         );
+    }
+
+    private UserEntity getCurrentUser() {
+        UserDetailsImpl userDetails = (UserDetailsImpl) SecurityContextHolder.getContext()
+                .getAuthentication()
+                .getPrincipal();
+
+        return userRepository.findById(userDetails.getId())
+                .orElseThrow(() -> new EntityNotFoundException("Текущий пользователь не найден в базе"));
+    }
+
+    private void CheckOwnership(TodoEntity todo){
+        UserDetailsImpl userDetails = (UserDetailsImpl) SecurityContextHolder.getContext()
+            .getAuthentication().getPrincipal();
+
+        if(!todo.getUser().getId().equals(userDetails.getId())){
+            throw new AccessDeniedException("Вы не имеете прав на эту задачу!");
+        }
     }
 }

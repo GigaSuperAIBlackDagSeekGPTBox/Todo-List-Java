@@ -35,4 +35,6 @@ public interface TodoRepository extends JpaRepository<TodoEntity, Long>{
     ORDER BY status ASC, id DESC
     """, nativeQuery = true)
     List<TodoEntity> findAllActiveSorted();
+
+    List<TodoEntity> findAllByUserId(Long userId);
 }

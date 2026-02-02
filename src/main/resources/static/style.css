@@ -1,0 +1,211 @@
+:root {
+            --primary: #4a90e2;
+            --success: #28a745;
+            --danger: #eb4d4b;
+            --warning: #f1c40f;
+            --bg: #f5f7fb;
+            --text: #2f3640;
+            --card-bg: white;
+            --input-bg: white;
+            --border: #edf2f7;
+            --shadow: rgba(0,0,0,0.05);
+            
+            /* Цвета карточек (Светлые) */
+            --todo-bg: #e8f5e9;
+            --done-bg: #fef9e7;
+            --cancelled-bg: #fdf2f2;
+            --overlay: rgba(0, 0, 0, 0.5);
+        }
+
+        /* ТЕМНАЯ ТЕМА */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #121212;
+                --text: #e0e0e0;
+                --card-bg: #1e1e1e;
+                --input-bg: #2d2d2d;
+                --border: #333333;
+                --shadow: rgba(0,0,0,0.3);
+                --todo-bg: #1b2e1c;
+                --done-bg: #2e2a1b;
+                --cancelled-bg: #2e1b1b;
+                --overlay: rgba(0, 0, 0, 0.8);
+            }
+            h1 { color: #fff !important; }
+            .todo-info p { color: #b0b0b0 !important; }
+            .btn-action { background: #333 !important; }
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            max-width: 550px;
+            margin: 50px auto;
+            padding: 20px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        h1 { text-align: center; color: #1e272e; font-weight: 600; margin-bottom: 30px; }
+
+        .form-group, .search-container {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-container { flex-direction: row; padding: 15px; }
+
+        input, textarea {
+            background: var(--input-bg);
+            color: var(--text);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.2s;
+            resize: none;
+            font-family: inherit;
+        }
+
+        #searchTitle { flex-grow: 1; }
+
+        input:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        button {
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            border-radius: 10px;
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        button:active { transform: scale(0.98); }
+        .btn-add { background-color: var(--success); color: white; padding: 14px; font-size: 16px; }
+        .btn-search { background-color: var(--primary); color: white; padding: 0 20px; }
+
+        /* КАРТОЧКИ */
+        .todo-card {
+            padding: 20px;
+            border-radius: 14px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid var(--border);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .card-todo { background-color: var(--todo-bg); border-left: 5px solid var(--success); }
+        .card-done { background-color: var(--done-bg); border-left: 5px solid var(--warning); }
+        .card-cancelled { background-color: var(--cancelled-bg); border-left: 5px solid var(--danger); }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .todo-info strong { display: block; font-size: 17px; margin-bottom: 5px; }
+        .todo-info p { color: #57606f; margin: 0; font-size: 14px; }
+        .status-tag {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+            background: rgba(128, 128, 128, 0.1);
+        }
+
+        .actions { display: flex; gap: 8px; }
+        .btn-action {
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: white;
+            box-shadow: 0 2px 4px var(--shadow);
+        }
+        .btn-complete { color: var(--success); }
+        .btn-delete { color: var(--danger); }
+
+        /* --- МОДАЛЬНОЕ ОКНО (РЕДАКТИРОВАНИЕ) --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--overlay);
+            display: none; /* Скрыто по умолчанию */
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 400px;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            animation: modalSlideUp 0.3s ease-out;
+        }
+
+        @keyframes modalSlideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .modal-buttons button { flex: 1; padding: 12px; }
+        /* Кнопка сохранения в модальном окне */
+        .btn-save { 
+            background-color: var(--success); 
+            color: white; 
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.2);
+        }
+
+        .btn-save:hover {
+            filter: brightness(1.1);
+            box-shadow: 0 6px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        /* Кнопка отмены */
+        .btn-cancel { 
+            background: #eee; 
+            color: #333; 
+        }
+
+        @media (prefers-color-scheme: dark) { 
+            .btn-cancel { background: #333; color: #eee; } 
+        }
+        @media (prefers-color-scheme: dark) { .btn-cancel { background: #333; color: #eee; } }

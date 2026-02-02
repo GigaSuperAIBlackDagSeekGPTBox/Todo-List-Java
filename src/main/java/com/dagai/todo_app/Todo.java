@@ -20,7 +20,11 @@ public record Todo(
 
     @FutureOrPresent
     @Null
-    LocalDateTime createdAt
+    LocalDateTime createdAt,
+
+    @FutureOrPresent
+    @Null
+    LocalDateTime modifiedAt
 ) {
 
 }

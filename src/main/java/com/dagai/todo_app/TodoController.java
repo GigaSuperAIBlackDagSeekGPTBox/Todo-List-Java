@@ -26,17 +26,15 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/todo")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "http://localhost:63342")
 public class TodoController {
 
-    private final TodoRepository todoRepository;
     private static final Logger log = LoggerFactory.getLogger(TodoController.class);
 
     private final TodoService todoService;
 
     public TodoController(TodoService todoService, TodoRepository todoRepository){
         this.todoService = todoService;
-        this.todoRepository = todoRepository;
     }
 
     @GetMapping
